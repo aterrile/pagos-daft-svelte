@@ -1,52 +1,62 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 
-export const load: PageServerLoad = async ({ locals: { supabase } }) => {
-  const { data, error } = await supabase
-    .from('oleadas')
-    .select('*')
-    .order('id', { ascending: true });
+function getMesesMoviles() {
+  const hoy = new Date();
+  const meses = [];
+  for (let i = -4; i <= 1; i++) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1);
+    meses.push({ anio: d.getFullYear(), mes: d.getMonth() + 1 });
+  }
+  return meses;
+}
 
-  if (error) {
-    console.error('Error loading oleadas:', error.message);
-    return { oleadas: [], error: error.message };
+export const load: PageServerLoad = async ({ locals: { supabase } }) => {
+  const meses = getMesesMoviles();
+
+  const { data: clientes, error: errClientes } = await supabase
+    .from('clientes')
+    .select('id, nombre, fecha_inicio, paga_mensualidad')
+    .eq('paga_mensualidad', true)
+    .order('nombre');
+
+  if (errClientes) {
+    console.error('Error loading clientes:', errClientes.message);
+    return { clientes: [], meses, facturacion: [], error: errClientes.message };
   }
 
-  return { oleadas: data ?? [], error: null };
+  const { data: facturacion, error: errFact } = await supabase
+    .from('facturacion_mensual')
+    .select('cliente_id, anio, mes, facturado, pagado');
+
+  if (errFact) {
+    console.error('Error loading facturacion:', errFact.message);
+    return { clientes: clientes ?? [], meses, facturacion: [], error: errFact.message };
+  }
+
+  return { clientes: clientes ?? [], meses, facturacion: facturacion ?? [], error: null };
 };
 
 export const actions: Actions = {
-  insertar: async ({ request, locals: { supabase } }) => {
+  toggle: async ({ request, locals: { supabase } }) => {
     const formData = await request.formData();
-    const cliente = formData.get('cliente') as string;
-    const fecha = formData.get('fecha') as string;
-    const monto = Number(formData.get('monto'));
+    const cliente_id = Number(formData.get('cliente_id'));
+    const anio = Number(formData.get('anio'));
+    const mes = Number(formData.get('mes'));
+    const campo = formData.get('campo') as 'facturado' | 'pagado';
+    const valor = formData.get('valor') === 'true';
 
-    if (!cliente || !fecha || monto <= 0) {
+    if (!cliente_id || !anio || !mes || !['facturado', 'pagado'].includes(campo)) {
       return fail(400, { error: 'Datos inválidos' });
     }
 
+    // Upsert: si no existe el registro, lo crea; si existe, actualiza solo el campo
     const { error } = await supabase
-      .from('oleadas')
-      .insert({ cliente, fecha, monto, estado: 'pendiente' });
-
-    if (error) {
-      console.error('Error al insertar:', error.message);
-      return fail(500, { error: error.message });
-    }
-
-    return { success: true };
-  },
-
-  toggleEstado: async ({ request, locals: { supabase } }) => {
-    const formData = await request.formData();
-    const id = Number(formData.get('id'));
-    const nuevoEstado = formData.get('estado') as string;
-
-    const { error } = await supabase
-      .from('oleadas')
-      .update({ estado: nuevoEstado })
-      .eq('id', id);
+      .from('facturacion_mensual')
+      .upsert(
+        { cliente_id, anio, mes, [campo]: valor },
+        { onConflict: 'cliente_id,anio,mes' }
+      );
 
     if (error) {
       console.error('Error al actualizar:', error.message);
