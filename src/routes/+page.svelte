@@ -56,20 +56,20 @@
   <div class="card mb-4">
     <div class="card-body">
       <h5 class="card-title">Agregar oleada</h5>
-      <form onsubmit={(e) => { e.preventDefault(); agregarOleada(); }} class="row g-3">
-        <div class="col-md-4">
-          <input type="text" class="form-control" placeholder="Cliente" bind:value={cliente} />
-        </div>
-        <div class="col-md-3">
-          <input type="date" class="form-control" bind:value={fecha} />
-        </div>
-        <div class="col-md-3">
-          <input type="number" class="form-control" placeholder="Monto" bind:value={monto} min="0" />
-        </div>
-        <div class="col-md-2">
-          <button type="submit" class="btn btn-primary w-100">Agregar</button>
-        </div>
-      </form>
+      <form method="POST" action="?/insertar" class="row g-3">
+      <div class="col-md-4">
+        <input type="text" name="cliente" class="form-control" placeholder="Cliente" required />
+      </div>
+      <div class="col-md-3">
+        <input type="date" name="fecha" class="form-control" required />
+      </div>
+      <div class="col-md-3">
+        <input type="number" name="monto" class="form-control" placeholder="Monto" min="0" required />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Agregar</button>
+      </div>
+    </form>
     </div>
   </div>
 
@@ -102,13 +102,14 @@
               </span>
             </td>
             <td>
-              <button
-                class="btn btn-sm {oleada.estado === 'pendiente' ? 'btn-outline-success' : 'btn-outline-secondary'}"
-                onclick={() => toggleEstado(oleada)}
-              >
-                {oleada.estado === 'pendiente' ? 'Marcar pagado' : 'Marcar pendiente'}
-              </button>
-            </td>
+  <form method="POST" action="?/toggleEstado">
+    <input type="hidden" name="id" value={oleada.id} />
+    <input type="hidden" name="estado" value={oleada.estado === 'pendiente' ? 'pagado' : 'pendiente'} />
+    <button type="submit" class="btn btn-sm {oleada.estado === 'pendiente' ? 'btn-outline-success' : 'btn-outline-secondary'}">
+      {oleada.estado === 'pendiente' ? 'Marcar pagado' : 'Marcar pendiente'}
+    </button>
+  </form>
+</td>
           </tr>
         {/each}
       </tbody>
