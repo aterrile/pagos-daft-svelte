@@ -1,5 +1,6 @@
 <script lang="ts">
 	import 'bootswatch/dist/materia/bootstrap.min.css';
+	import 'bootstrap-icons/font/bootstrap-icons.css';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
@@ -25,17 +26,23 @@
 			</div>
 			<nav class="admin-nav">
 				<a class="admin-nav-link" class:active={page.url.pathname === '/'} href="/">
-					Facturación mensual
+				<i class="bi bi-grid-3x3-gap"></i>
+				Facturación mensual
 				</a>
 				<a class="admin-nav-link" class:active={page.url.pathname === '/clientes'} href="/clientes">
-					Clientes
+				<i class="bi bi-people"></i>
+				Clientes
 				</a>
 				<a class="admin-nav-link" class:active={page.url.pathname === '/trabajos'} href="/trabajos">
-					Trabajos
+				<i class="bi bi-briefcase"></i>
+				Trabajos
 				</a>
 				<hr class="admin-nav-sep" />
 				<form method="POST" action="/logout">
-					<button type="submit" class="admin-nav-link admin-nav-button">Salir</button>
+				<button type="submit" class="admin-nav-link admin-nav-button">
+					<i class="bi bi-box-arrow-right"></i>
+					Salir
+				</button>
 				</form>
 			</nav>
 		</aside>
