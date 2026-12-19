@@ -1,7 +1,7 @@
 <script lang="ts">
-import { supabase } from '#lib/supabaseClient';
-import { invalidateAll } from '$app/navigation';
-import type { PageData } from './$types';
+  import { supabase } from '#lib/supabaseClient';
+  import { invalidateAll } from '$app/navigation';
+  import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
 
@@ -50,67 +50,68 @@ import type { PageData } from './$types';
   );
 </script>
 
-<h1>Control de Oleadas</h1>
+<div class="container py-4">
+  <h1 class="mb-4">Control de Oleadas</h1>
 
-<form onsubmit={(e) => { e.preventDefault(); agregarOleada(); }}>
-  <input type="text" placeholder="Cliente" bind:value={cliente} />
-  <input type="date" bind:value={fecha} />
-  <input type="number" placeholder="Monto" bind:value={monto} min="0" />
-  <button type="submit">Agregar</button>
-</form>
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Agregar oleada</h5>
+      <form onsubmit={(e) => { e.preventDefault(); agregarOleada(); }} class="row g-3">
+        <div class="col-md-4">
+          <input type="text" class="form-control" placeholder="Cliente" bind:value={cliente} />
+        </div>
+        <div class="col-md-3">
+          <input type="date" class="form-control" bind:value={fecha} />
+        </div>
+        <div class="col-md-3">
+          <input type="number" class="form-control" placeholder="Monto" bind:value={monto} min="0" />
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100">Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-<p><strong>Total pendiente:</strong> ${totalPendiente.toLocaleString('es-CL')}</p>
+  <div class="alert alert-info">
+    <strong>Total pendiente:</strong> ${totalPendiente.toLocaleString('es-CL')}
+  </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Cliente</th>
-      <th>Fecha</th>
-      <th>Monto</th>
-      <th>Estado</th>
-      <th>Acción</th>
-    </tr>
-  </thead>
-  <tbody>
-    {#each oleadas as oleada (oleada.id)}
-      <tr>
-        <td>{oleada.id}</td>
-        <td>{oleada.cliente}</td>
-        <td>{oleada.fecha}</td>
-        <td>${oleada.monto.toLocaleString('es-CL')}</td>
-        <td>{oleada.estado}</td>
-        <td>
-          <button onclick={() => toggleEstado(oleada)}>
-            {oleada.estado === 'pendiente' ? 'Marcar pagado' : 'Marcar pendiente'}
-          </button>
-        </td>
-      </tr>
-    {/each}
-  </tbody>
-</table>
-
-<style>
-  form {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin: 1rem 0;
-  }
-  input, button {
-    padding: 0.4rem 0.6rem;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 1rem;
-  }
-  th, td {
-    border: 1px solid #ccc;
-    padding: 0.5rem;
-    text-align: left;
-  }
-  th {
-    background: #f5f5f5;
-  }
-</style>
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Monto</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each oleadas as oleada (oleada.id)}
+          <tr>
+            <td>{oleada.id}</td>
+            <td>{oleada.cliente}</td>
+            <td>{oleada.fecha}</td>
+            <td>${oleada.monto.toLocaleString('es-CL')}</td>
+            <td>
+              <span class="badge {oleada.estado === 'pendiente' ? 'bg-warning text-dark' : 'bg-success'}">
+                {oleada.estado}
+              </span>
+            </td>
+            <td>
+              <button
+                class="btn btn-sm {oleada.estado === 'pendiente' ? 'btn-outline-success' : 'btn-outline-secondary'}"
+                onclick={() => toggleEstado(oleada)}
+              >
+                {oleada.estado === 'pendiente' ? 'Marcar pagado' : 'Marcar pendiente'}
+              </button>
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+</div>
