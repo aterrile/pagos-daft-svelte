@@ -30,6 +30,9 @@
 				<a class="admin-nav-link" class:active={page.url.pathname === '/clientes'} href="/clientes">
 					Clientes
 				</a>
+				<a class="admin-nav-link" class:active={page.url.pathname === '/trabajos'} href="/trabajos">
+					Trabajos
+				</a>
 				<hr class="admin-nav-sep" />
 				<form method="POST" action="/logout">
 					<button type="submit" class="admin-nav-link admin-nav-button">Salir</button>

@@ -145,3 +145,24 @@ h1 {
 .form-check-label {
   color: #546e7a;
 }
+
+
+/* Select de estado con apariencia de badge */
+.estado-select {
+  width: auto;
+  border: none;
+  font-weight: 500;
+  padding-right: 2rem;
+  background-position: right 0.5rem center;
+  cursor: pointer;
+}
+
+.estado-select:focus {
+  box-shadow: 0 0 0 0.2rem rgba(33, 150, 243, 0.25);
+}
+
+.estado-select option {
+  background-color: #fff;
+  color: #37474f;
+  font-weight: 400;
+}
