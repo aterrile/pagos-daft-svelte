@@ -27,7 +27,7 @@
   ];
 </script>
 
-<div class="container-fluid py-4">
+<div>
   <h1 class="mb-4">Facturación mensual</h1>
 
   {#if data.error}
@@ -36,7 +36,7 @@
 
   <div class="table-responsive">
     <table class="table table-bordered align-middle">
-      <thead class="table-dark">
+      <thead>
         <tr>
           <th>Cliente</th>
           {#each data.meses as m}

@@ -28,6 +28,7 @@
 	"dependencies": {
 		"@supabase/ssr": "^0.12.7",
 		"@supabase/supabase-js": "^2.120.1",
-		"bootstrap": "^5.3.9"
+		"bootstrap": "^5.3.9",
+		"bootswatch": "^5.3.8"
 	}
 }
