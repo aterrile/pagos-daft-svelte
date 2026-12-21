@@ -1,4 +1,4 @@
-import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '$env/static/public';
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '$app/env/public';
 import { createServerClient } from '@supabase/ssr';
 import { redirect, type Handle } from '@sveltejs/kit';
 
@@ -29,7 +29,8 @@ event.locals.safeGetSession = async () => {
 
   // Proteger rutas privadas: todas las rutas excepto /login
   const isLoginPage = event.url.pathname === '/login';
-  if (!isLoginPage) {
+  const isCronApi = event.url.pathname.startsWith('/api/cron');
+  if (!isLoginPage && !isCronApi) {
     const { session } = await event.locals.safeGetSession();
     if (!session) {
       throw redirect(303, '/login');
